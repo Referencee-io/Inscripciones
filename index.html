@@ -797,7 +797,7 @@
         <div class="form-page">
             <h2>Información de Pago</h2>
             <p><strong>Concepto:</strong> Inscripción al ciclo escolar 2026-2027</p>
-            <p><strong>Monto:</strong> $3,250.00 MXN (1ª parcialidad de 2)</p>
+            <p><strong>Monto:</strong> <span id="payment-amount-display">—</span></p>
 
             <div id="stripe-container">
                 <div id="card-element"></div>
@@ -905,7 +905,7 @@
                             <p class="mb-0 small text-muted">
                                 Puedes completar tu transacción de forma segura a través de Stripe:
                             </p>
-                            <a id="stripeURL" href="https://buy.stripe.com/eVqeVcfPldhY9R20cWgA801" target="_blank"
+                            <a id="stripeURL" href="#" target="_blank"
                                 class="btn btn-primary btn-sm mt-2 w-100 fw-bold shadow-sm">
                                 Pagar ahora con Link
                             </a>
@@ -1074,7 +1074,7 @@
                             parentesco: document.getElementById("emergency_relationship").value,
                             phone: document.getElementById("emergency_phone").value,
                         },
-                        createAt: firebase.firestore.Timestamp.now(),
+                        createdAt: firebase.firestore.Timestamp.now(),
                     };
 
                     const inePadreFile = document.getElementById("parent_ine_file").files[0];
@@ -1154,12 +1154,20 @@
                     // ============================================
                     const crearPagoInscripcion = functions.httpsCallable("crearPagoInscripcion");
 
+                    const paymentAmount = getPaymentAmountByLevel();
+                    if (paymentAmount === null) {
+                        modal.hide();
+                        alert("El nivel escolar seleccionado no tiene un monto de inscripción definido. Por favor, verifica la información.");
+                        payButton.disabled = false;
+                        return;
+                    }
+
                     const result = await crearPagoInscripcion({
                         name: `${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido}`,
                         email: padreData.email,
                         currency: "mxn",
-                        amount: 3250 * 100,
-                        description: `Inscripción ${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido} - Ciclo 2026-2027 (1ª parcialidad de 2)`,
+                        amount: paymentAmount * 100,
+                        description: `Inscripción ${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido} - Ciclo 2026-2027`,
                         request_three_d_secure: "automatic",
                         testMode: STRIPE_CONFIG.isTestMode()
                     });
@@ -1223,6 +1231,9 @@
                         // Mostrar detalle del error dentro del modal
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>⚠️ Error en el pago:</strong><br>${errorMessage}`;
+
+                        // Actualizar el link de pago alternativo según el nivel escolar
+                        document.getElementById("stripeURL").href = getStripeLinkByLevel();
 
                         errorModal.show();
                         return;
@@ -1409,7 +1420,7 @@
                     <i class="bi bi-cash-stack me-1"></i><strong>Total Pagado</strong>
                   </div>
                   <div style="color: #28a745; font-size: 28px; font-weight: bold;">
-                    $3,250.00 MXN
+                    ${formatMXN(paymentAmount)}
                   </div>
                 </div>
 
@@ -1704,7 +1715,7 @@
                     ).value,
                     rol: "Estudiante/Alumno",
                     curp: document.getElementById("academic_curp").value,
-                    createAt: new Date(),
+                    createdAt: new Date(),
                     referenciaPago: idPago || "",
                 });
 
@@ -1722,6 +1733,25 @@
         const nextButtons = document.querySelectorAll(".next");
         const prevButtons = document.querySelectorAll(".prev");
 
+        const PAYMENT_CONFIG = {
+            Primaria:   { amount: 10000, stripeLink: "https://buy.stripe.com/dRm3cu32z6TA1kw6BkgA802" },
+            Secundaria: { amount: 12000, stripeLink: "https://buy.stripe.com/aFacN49qXdhYaV6e3MgA803" },
+        };
+
+        function getPaymentAmountByLevel() {
+            const level = document.getElementById("academic_newLevel").value;
+            return PAYMENT_CONFIG[level]?.amount ?? null;
+        }
+
+        function getStripeLinkByLevel() {
+            const level = document.getElementById("academic_newLevel").value;
+            return PAYMENT_CONFIG[level]?.stripeLink ?? "#";
+        }
+
+        function formatMXN(amount) {
+            return "$" + amount.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN";
+        }
+
         function showPage(index) {
             pages.forEach((page, i) =>
                 page.classList.toggle("active", i === index)
@@ -1730,6 +1760,15 @@
                 step.classList.toggle("active", i <= index);
             });
             updateLines(index);
+            if (index === 4) {
+                const amount = getPaymentAmountByLevel();
+                const display = document.getElementById("payment-amount-display");
+                if (amount !== null) {
+                    display.textContent = formatMXN(amount);
+                } else {
+                    display.textContent = "Monto no disponible para el nivel seleccionado";
+                }
+            }
         }
 
         function updateLines(index) {
