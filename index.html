@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Formulario de Inscripcion</title>
-    <link href="https://fonts.googleapis.com/css2?family=Delius&display=swap" rel="stylesheet" />
+    <title>Formulario Paginado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css"
@@ -17,21 +17,117 @@
     <script src="./stripe-config.js"></script>
 
     <style>
+        :root {
+            --jfr-blue: #0b3a8f;
+            --jfr-blue-dark: #082a69;
+            --jfr-red: #c8102e;
+            --jfr-red-dark: #a30d25;
+            --jfr-gold: #b8962e;
+            --jfr-text: #076593;
+        }
+
         body {
-            font-family: "Delius", cursive;
+            font-family: "Andika", sans-serif;
             margin: 0;
             padding: 0;
-            background: #f9f9f9;
+            background: linear-gradient(180deg, #eef3fb 0%, #f9f9f9 280px);
             font-size: 16px;
         }
 
+        /* Banner institucional: ocupa todo el ancho de la tarjeta */
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin: -25px -25px 25px;
+            padding: 22px 28px;
+            background: linear-gradient(135deg, var(--jfr-blue) 0%, var(--jfr-blue-dark) 100%);
+            border-bottom: 4px solid var(--jfr-gold);
+            border-radius: 12px 12px 0 0;
+            color: white;
+        }
+
+        .form-header .logo-box {
+            flex: 0 0 auto;
+            background: white;
+            border-radius: 14px;
+            padding: 8px 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .form-header img {
+            display: block;
+            width: 190px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .form-header .school-name {
+            display: block;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #e8cf86;
+            margin-bottom: 4px;
+        }
+
+        .form-header h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+            line-height: 1.15;
+            color: white;
+        }
+
+        .form-header .cycle-badge {
+            display: inline-block;
+            background: var(--jfr-red);
+            color: white;
+            font-size: 14px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
         #form-container {
-            max-width: 600px;
+            max-width: 700px;
             margin: 10px auto;
             background: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0px 6px 18px rgba(11, 58, 143, 0.12);
+        }
+
+        @media (max-width: 768px) {
+            .form-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 14px;
+                margin: -15px -15px 20px;
+                padding: 20px 16px;
+            }
+
+            .form-header h1 {
+                font-size: 24px;
+            }
+
+            .form-header .school-name {
+                font-size: 12px;
+                letter-spacing: 1px;
+            }
+        }
+
+        .form-page h2 {
+            color: var(--jfr-blue);
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eef3fb;
+        }
+
+        .form-page h3 {
+            color: var(--jfr-red);
+            font-size: 20px;
+            margin: 20px 0 10px;
         }
 
         .progress-bar {
@@ -56,7 +152,7 @@
         }
 
         .step.active {
-            background: #007bff;
+            background: var(--jfr-blue);
             color: white;
         }
 
@@ -68,7 +164,7 @@
         }
 
         .line.active {
-            background: #007bff;
+            background: var(--jfr-blue);
         }
 
         .form-page {
@@ -87,17 +183,18 @@
         }
 
         button {
-            background: #007bff;
+            background: var(--jfr-blue);
             color: white;
             border: none;
             padding: 10px 20px;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
+            font-family: inherit;
             font-size: 16px;
         }
 
         button:hover {
-            background: #0056b3;
+            background: var(--jfr-blue-dark);
         }
 
         button:disabled {
@@ -107,33 +204,27 @@
 
         /* Estilos de los botones prev y siguiente */
         button.prev {
-            background: #f44336;
+            background: var(--jfr-red);
         }
 
         button.prev:hover {
-            background: #e53935;
-        }
-
-        /* Estilos para campos deshabilitados */
-        input[disabled],
-        select[disabled] {
-            background-color: #f0f0f0;
+            background: var(--jfr-red-dark);
         }
 
         /* Estilo para los mensajes dentro del formulario */
         p {
             font-size: 16px;
             font-weight: bolder;
-            color: #076593;
+            color: var(--jfr-blue);
         }
 
         /* Estilos de los campos del formulario */
         label {
-            font-size: 16px;
-            margin-bottom: 5px;
+            font-size: 15px;
+            margin-bottom: 6px;
             display: block;
             font-weight: bolder;
-            color: #076593;
+            color: var(--jfr-blue);
         }
 
         /* Excluir labels de checkbox y radio de los estilos generales */
@@ -143,30 +234,255 @@
             display: inline;
         }
 
-        input,
-        select {
+        /* Campos de texto, selects y textarea con la misma apariencia */
+        input:not([type="radio"]):not([type="checkbox"]),
+        select,
+        textarea {
             width: 100%;
-            height: 32px;
-            margin-bottom: 10px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border: 1.5px solid #cfd8e6;
+            border-radius: 8px;
+            background-color: #fbfcfe;
+            color: #1f2d3d;
+            font-family: inherit;
             font-size: 16px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+        select {
+            height: 42px;
         }
 
         textarea {
-            width: 100%;
-            height: 50px;
-            margin-bottom: 10px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            font-size: 16px;
+            height: 90px;
             resize: vertical;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #9aa8bb;
+        }
+
+        /* Selects: misma flecha para los nativos y los de Bootstrap */
+        select,
+        select.form-select {
+            -webkit-appearance: none;
+            appearance: none;
+            padding-right: 38px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%230b3a8f' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px;
+        }
+
+        input:not([type="radio"]):not([type="checkbox"]):focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--jfr-blue);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 58, 143, 0.15);
+        }
+
+        /* Estilos para campos deshabilitados */
+        input[disabled],
+        select[disabled] {
+            background-color: #eef1f6;
+            color: #6b7a90;
+            cursor: not-allowed;
+        }
+
+        /* Campos con error de validación */
+        input.error:not([type="radio"]):not([type="checkbox"]),
+        select.error,
+        textarea.error {
+            border-color: var(--jfr-red);
+            background-color: #fff5f6;
+        }
+
+        input.error:not([type="radio"]):not([type="checkbox"]):focus,
+        select.error:focus,
+        textarea.error:focus {
+            border-color: var(--jfr-red);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+        }
+
+        .form-check-input.error {
+            border-color: var(--jfr-red);
+        }
+
+        /* Campos de archivo */
+        input[type="file"] {
+            height: auto;
+            padding: 6px;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 7px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #e6edfa;
+            color: var(--jfr-blue);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: #d3e0f7;
+        }
+
+        /* Casillas y radios */
+        .form-check-input {
+            margin-bottom: 0;
+            border: 1.5px solid #9aa8bb;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--jfr-blue);
+            border-color: var(--jfr-blue);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--jfr-blue);
+            box-shadow: 0 0 0 3px rgba(11, 58, 143, 0.15);
+        }
+
+        /* Todos los campos de una fila arrancan en la misma línea superior */
+        .row.align-items-center {
+            align-items: flex-start !important;
+        }
+
+        /* Botón único (paso 1) alineado a la derecha */
+        .button-container .next:only-child {
+            margin-left: auto;
+        }
+
+        /* Tarjeta de resumen del pago */
+        .payment-summary {
+            margin: 10px 0 15px;
+            border: 1px solid #dbe5f5;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(11, 58, 143, 0.08);
+        }
+
+        .summary-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 16px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #eef3fb;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #5b6b82;
+        }
+
+        .summary-label i {
+            color: var(--jfr-blue);
+            font-size: 17px;
+        }
+
+        .summary-value {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--jfr-blue);
+            text-align: right;
+        }
+
+        .summary-regular {
+            color: #8a97aa;
+            text-decoration-color: var(--jfr-red);
+            text-decoration-thickness: 2px;
+        }
+
+        .summary-total {
+            background: #eef3fb;
+        }
+
+        .summary-amount {
+            font-size: 24px;
+            line-height: 1.1;
+        }
+
+        .summary-badge {
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: var(--jfr-red);
+            color: #fff;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 576px) {
+            .summary-value {
+                text-align: left;
+            }
+        }
+
+        /* Nota de promoción en la pantalla de pago */
+        .payment-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0 15px;
+            padding: 10px 14px;
+            border-left: 4px solid var(--jfr-gold);
+            border-radius: 8px;
+            background: #fbf6e6;
+            color: #6f5918;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .payment-note i {
+            color: var(--jfr-gold);
+            font-size: 18px;
+        }
+
+        #pay-button {
+            background: #8f7220;
+        }
+
+        #pay-button:hover {
+            background: #6f5918;
+        }
+
+        .btn-primary {
+            --bs-btn-bg: var(--jfr-blue);
+            --bs-btn-border-color: var(--jfr-blue);
+            --bs-btn-hover-bg: var(--jfr-blue-dark);
+            --bs-btn-hover-border-color: var(--jfr-blue-dark);
+            --bs-btn-active-bg: var(--jfr-blue-dark);
+            --bs-btn-active-border-color: var(--jfr-blue-dark);
         }
 
         #stripe-container {
             margin: 20px auto;
             padding: 15px;
-            border: 2px solid #4caf50;
+            border: 2px solid var(--jfr-gold);
             /* Borde con color llamativo */
             border-radius: 10px;
             /* Esquinas redondeadas */
@@ -333,7 +649,7 @@
                 </div>
                 <h2 class="fw-bold mb-3" style="color: #2d3748; font-size: 28px;">Periodo de Inscripción Finalizado</h2>
                 <p class="text-muted mb-4" style="font-size: 16px; line-height: 1.6;">
-                    El periodo de inscripciones para el ciclo escolar 2026-2027 ha concluido.
+                    El periodo de inscripciones para el ciclo escolar 2027-2028 ha concluido.
                 </p>
                 <div class="alert alert-info d-flex align-items-center" role="alert"
                     style="background: #e7f3ff; border: none; border-radius: 10px;">
@@ -353,6 +669,17 @@
     </div>
 
     <div id="form-container">
+        <header class="form-header">
+            <div class="logo-box">
+                <img src="./assets/logo-20-aniversario.webp" width="640" height="406"
+                    alt="Instituto J. Francisco Rodríguez - 20 Aniversario" />
+            </div>
+            <div class="header-text">
+                <span class="school-name">Instituto J. Francisco Rodríguez</span>
+                <h1>Inscripciones</h1>
+                <span class="cycle-badge">Ciclo Escolar 2027-2028</span>
+            </div>
+        </header>
         <div class="progress-bar">
             <div class="step active">1</div>
             <div class="line"></div>
@@ -584,11 +911,33 @@
 
 
             <label for="student_religion">Religión</label>
-            <input type="text" name="student_religion" id="student_religion" />
+            <select name="student_religion" id="student_religion">
+                <option value="">Seleccione</option>
+                <option value="Católica">Católica</option>
+                <option value="Cristiana evangélica">Cristiana evangélica</option>
+                <option value="Testigo de Jehová">Testigo de Jehová</option>
+                <option value="Iglesia de Jesucristo de los Santos de los Últimos Días">Iglesia de Jesucristo de los
+                    Santos de los Últimos Días</option>
+                <option value="Adventista del Séptimo Día">Adventista del Séptimo Día</option>
+                <option value="Judía">Judía</option>
+                <option value="Musulmana">Musulmana</option>
+                <option value="Budista">Budista</option>
+                <option value="Ninguna">Ninguna</option>
+                <option value="otro">Otro</option>
+            </select>
+
+            <!-- Se muestra cuando seleccionan "Otro" -->
+            <div id="otherReligionContainer" style="display: none">
+                <label for="other_religion">Especifique religión</label>
+                <input type="text" id="other_religion" name="other_religion" maxlength="100"
+                    placeholder="Escriba la religión" />
+            </div>
 
             <label for="student_observations">Observaciones</label>
             <textarea name="student_observations" id="student_observations"></textarea>
-            <button class="next">Siguiente</button>
+            <div class="button-container">
+                <button class="next">Siguiente</button>
+            </div>
         </div>
 
         <!-- Paso 2: Datos Académicos -->
@@ -598,24 +947,22 @@
                 <div class="col-md-4">
                     <label for="academic_newLevel">Nivel Escolar por cursar</label>
                     <select name="academic_newLevel" id="academic_newLevel" required>
-                        <option value="seleccione">Seleccione</option>
-                        <option value="Preescolar">Preescolar</option>
+                        <option value="">Seleccione</option>
                         <option value="Primaria">Primaria</option>
                         <option value="Secundaria">Secundaria</option>
-                        <option value="Preparatoria">Preparatoria</option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
                     <label for="academic_newGrade">Grado por cursar</label>
                     <select name="academic_newGrade" id="academic_newGrade" required>
-                        <option value="seleccione">Seleccione</option>
+                        <option value="">Seleccione</option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
                     <label for="ciclo">Ciclo Escolar</label>
-                    <input type="text" id="ciclo" value="2026-2027" disabled />
+                    <input type="text" id="ciclo" value="2027-2028" disabled />
                 </div>
             </div>
 
@@ -624,12 +971,14 @@
 
             <label for="academic_report_card">ANEXOS REQUERIDOS</label>
             <p>Boleta de Calificaciones/Certificado de Estudios</p>
-            <input type="file" name="academic_report_card" id="academic_report_card" required />
+            <input type="file" name="academic_report_card" id="academic_report_card" accept="image/*,application/pdf" required />
             <p>CURP</p>
-            <input type="text" name="academic_curp" id="academic_curp" class="uppercase-input" />
-            <input type="file" name="academic_curp_file" id="academic_curp_file" />
+            <input type="text" name="academic_curp" id="academic_curp" class="uppercase-input" maxlength="18"
+                autocomplete="off" placeholder="18 caracteres" />
+            <div id="curp_error" class="text-danger small mb-2" style="display: none" role="alert"></div>
+            <input type="file" name="academic_curp_file" id="academic_curp_file" accept="image/*,application/pdf" />
             <p>Acta de Nacimiento</p>
-            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate" required />
+            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate" accept="image/*,application/pdf" required />
 
             <!-- Contenedor de botones -->
             <div class="button-container">
@@ -660,7 +1009,7 @@
                 <div class="col-md-4">
                     <label for="parent_relationship">Parentesco</label>
                     <select name="parent_relationship" id="parent_relationship" required>
-                        <option value="seleccione">Seleccione</option>
+                        <option value="">Seleccione</option>
                         <option value="Padre">Padre</option>
                         <option value="Madre">Madre</option>
                         <option value="Tutor(a) legal">Tutor(a) legal</option>
@@ -673,7 +1022,7 @@
             </div>
 
             <label for="parent_ine_file">INE</label>
-            <input type="file" name="parent_ine_file" id="parent_ine_file" required />
+            <input type="file" name="parent_ine_file" id="parent_ine_file" accept="image/*,application/pdf" required />
 
             <div class="row g-3 align-items-center">
                 <div class="col-md-6">
@@ -696,9 +1045,12 @@
                     <label for="parent_marital_status">Estado Civil</label>
                     <select name="parent_marital_status" id="parent_marital_status" required>
                         <option value="">Seleccione</option>
-                        <option value="soltero">Soltero</option>
-                        <option value="casado">Casado</option>
-                        <option value="divorciado">Divorciado</option>
+                        <option value="soltero">Soltero(a)</option>
+                        <option value="casado">Casado(a)</option>
+                        <option value="unión libre">Unión libre</option>
+                        <option value="separado">Separado(a)</option>
+                        <option value="divorciado">Divorciado(a)</option>
+                        <option value="viudo">Viudo(a)</option>
                     </select>
                 </div>
             </div>
@@ -727,13 +1079,13 @@
                 <div class="col-md-6">
                     <label for="address_state">Estado</label>
                     <select name="address_state" id="address_state" required>
-                        <option value="seleccione">Seleccione</option>
+                        <option value="">Seleccione</option>
                     </select>
                 </div>
                 <div class="col-md-6">
                     <label for="address_city">Ciudad</label>
                     <select name="address_city" id="address_city" required>
-                        <option value="seleccione">Seleccione</option>
+                        <option value="">Seleccione</option>
                         <!-- Agrega más ciudades según sea necesario -->
                     </select>
                 </div>
@@ -796,8 +1148,28 @@
         <!-- Paso 5: Información de Pago -->
         <div class="form-page">
             <h2>Información de Pago</h2>
-            <p><strong>Concepto:</strong> Inscripción al ciclo escolar 2026-2027</p>
-            <p><strong>Monto:</strong> <span id="payment-amount-display">—</span></p>
+            <div class="payment-summary">
+                <div class="summary-row">
+                    <span class="summary-label"><i class="bi bi-journal-text"></i>Concepto</span>
+                    <span class="summary-value">Inscripción al ciclo escolar 2027-2028</span>
+                </div>
+                <div class="summary-row" id="payment-regular-row" style="display: none">
+                    <span class="summary-label"><i class="bi bi-tag"></i>Costo regular</span>
+                    <s class="summary-value summary-regular" id="payment-regular"></s>
+                </div>
+                <div class="summary-row summary-total">
+                    <span class="summary-label">
+                        <i class="bi bi-cash-stack"></i>Monto a pagar
+                        <span class="summary-badge">50% de descuento</span>
+                    </span>
+                    <span class="summary-value summary-amount" id="payment-amount"></span>
+                </div>
+            </div>
+
+            <div class="payment-note" role="note">
+                <i class="bi bi-megaphone-fill"></i>
+                <span>Promoción del 50% válida solo el 5 de diciembre del 2026</span>
+            </div>
 
             <div id="stripe-container">
                 <div id="card-element"></div>
@@ -830,7 +1202,7 @@
                 <!-- Encabezado del modal -->
                 <div class="modal-header">
                     <h5 class="modal-title">Confirmación de Pago</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" id="closeReceiptX" aria-label="Cerrar"></button>
                 </div>
 
                 <!-- Cuerpo del modal -->
@@ -859,6 +1231,9 @@
                         <button class="btn btn-primary" id="shareReceipt">
                             Compartir recibo
                         </button>
+                        <button type="button" class="btn btn-outline-secondary" id="closeReceipt">
+                            Cerrar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -866,6 +1241,31 @@
     </div>
 
     <!-- Modal de Pago Fallido -->
+    <!-- Cámara para tomar la foto de un documento -->
+    <div class="modal fade" id="camaraModal" tabindex="-1" aria-labelledby="camaraModalLabel" aria-hidden="true"
+        data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="camaraModalLabel">Tomar foto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <video id="camaraVideo" playsinline autoplay muted
+                        style="width: 100%; max-height: 60vh; background: #000; border-radius: 8px;"></video>
+                    <p id="camaraError" class="text-danger small mt-2 mb-0" style="display: none;"></p>
+                    <p class="small text-muted mt-2 mb-0">Coloca el documento dentro del cuadro, con buena luz y sin reflejos.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="camaraCapturar" class="btn btn-primary" disabled>
+                        <i class="bi bi-camera me-1"></i>Capturar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="paymentErrorModal" tabindex="-1"
         style="background: rgba(0,0,0,.6); backdrop-filter: blur(4px);">
         <div class="modal-dialog modal-dialog-centered">
@@ -896,7 +1296,7 @@
 
                     <hr class="my-4 text-muted opacity-25">
 
-                    <div class="card border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
+                    <div id="stripeLinkCard" class="card border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
                         <div class="card-body py-3">
                             <p class="mb-2 small text-primary fw-bold text-uppercase ls-1">
                                 <i class="bi bi-shield-lock-fill mb-1 me-1"></i>
@@ -905,7 +1305,7 @@
                             <p class="mb-0 small text-muted">
                                 Puedes completar tu transacción de forma segura a través de Stripe:
                             </p>
-                            <a id="stripeURL" href="#" target="_blank"
+                            <a id="stripeURL" href="#" target="_blank" rel="noopener"
                                 class="btn btn-primary btn-sm mt-2 w-100 fw-bold shadow-sm">
                                 Pagar ahora con Link
                             </a>
@@ -964,6 +1364,39 @@
     </script>
     <script src="https://js.stripe.com/v3/"></script>
     <script>
+        // Monto de inscripción por nivel escolar, en pesos MXN
+        const MONTOS_INSCRIPCION = { Primaria: 5000, Secundaria: 6000 };
+
+        // Costo regular (sin promoción del 50%). Solo informativo: no interviene en el cobro
+        const COSTOS_REGULARES = { Primaria: 10000, Secundaria: 12000 };
+
+        // Devuelve el monto del nivel o null si el nivel no tiene monto definido
+        function obtenerMontoInscripcion(nivel) {
+            return Object.prototype.hasOwnProperty.call(MONTOS_INSCRIPCION, nivel)
+                ? MONTOS_INSCRIPCION[nivel]
+                : null;
+        }
+
+        function formatoMoneda(monto) {
+            return "$" + monto.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MXN";
+        }
+
+        // Refleja en la pantalla de pago el monto del nivel elegido en el paso 2
+        function actualizarMontoPago() {
+            const nivel = document.getElementById("academic_newLevel").value;
+            const monto = obtenerMontoInscripcion(nivel);
+            document.getElementById("payment-amount").textContent =
+                monto !== null ? formatoMoneda(monto) : "Selecciona el nivel escolar en el paso 2";
+
+            // Costo regular informativo (se oculta si no hay nivel válido)
+            const filaRegular = document.getElementById("payment-regular-row");
+            const tieneRegular = monto !== null && Object.prototype.hasOwnProperty.call(COSTOS_REGULARES, nivel);
+            filaRegular.style.display = tieneRegular ? "" : "none";
+            if (tieneRegular) {
+                document.getElementById("payment-regular").textContent = formatoMoneda(COSTOS_REGULARES[nivel]);
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", async function () {
             // Verificar si el formulario está caducado
             if (STRIPE_CONFIG.isFormExpired()) {
@@ -1032,6 +1465,14 @@
                     return;
                 }
 
+                // El monto depende del nivel escolar elegido en el paso 2
+                const nivelPago = document.getElementById("academic_newLevel").value;
+                const montoPago = obtenerMontoInscripcion(nivelPago);
+                if (montoPago === null) {
+                    alert("Selecciona el nivel escolar en el paso 2 para calcular el monto a pagar.");
+                    return;
+                }
+
                 payButton.disabled = true;
 
                 const modal = new bootstrap.Modal(document.getElementById("payProcess"), {
@@ -1054,99 +1495,99 @@
                         segundoApellido: document.getElementById("student_lastname_mother").value,
                     };
 
+                    const valor = (id) => document.getElementById(id).value;
+
+                    // Datos del tutor: el servidor valida y completa rol, escuela, fechas y estudiantes
                     const padreData = {
-                        name: document.getElementById("parent_firstname").value,
-                        primerApellido: document.getElementById("parent_lastname_father").value,
-                        segundoApellido: document.getElementById("parent_lastname_mother").value,
-                        rol: "Padre de familia",
-                        parentesco: document.getElementById("parent_relationship").value,
-                        email: document.getElementById("parent_email").value,
-                        telCasa: document.getElementById("parent_phone_home").value,
-                        phone: document.getElementById("parent_phone_mobile").value,
-                        direccion: `${document.getElementById("address_street").value} ${document.getElementById("address_number").value}, ${document.getElementById("address_colony").value}. ${document.getElementById("address_zipcode").value}. ${document.getElementById("address_state").value}, ${document.getElementById("address_city").value}`,
-                        ocupacion: document.getElementById("parent_occupation").value,
-                        estadoCivil: document.getElementById("parent_marital_status").value,
-                        estudiantes: [],
-                        contacto: {
-                            name: document.getElementById("emergency_firstname").value,
-                            primerApellido: document.getElementById("emergency_lastname_father").value,
-                            segundoApellido: document.getElementById("emergency_lastname_mother").value,
-                            parentesco: document.getElementById("emergency_relationship").value,
-                            phone: document.getElementById("emergency_phone").value,
+                        name: valor("parent_firstname"),
+                        primerApellido: valor("parent_lastname_father"),
+                        segundoApellido: valor("parent_lastname_mother"),
+                        parentesco: valor("parent_relationship"),
+                        email: valor("parent_email"),
+                        telCasa: valor("parent_phone_home"),
+                        phone: valor("parent_phone_mobile"),
+                        direccion: {
+                            calle: valor("address_street"),
+                            numero: valor("address_number"),
+                            colonia: valor("address_colony"),
+                            cp: valor("address_zipcode"),
+                            estado: valor("address_state"),
+                            ciudad: valor("address_city"),
                         },
-                        createdAt: firebase.firestore.Timestamp.now(),
+                        ocupacion: valor("parent_occupation"),
+                        estadoCivil: valor("parent_marital_status"),
+                        contacto: {
+                            name: valor("emergency_firstname"),
+                            primerApellido: valor("emergency_lastname_father"),
+                            segundoApellido: valor("emergency_lastname_mother"),
+                            parentesco: valor("emergency_relationship"),
+                            phone: valor("emergency_phone"),
+                        },
                     };
 
-                    const inePadreFile = document.getElementById("parent_ine_file").files[0];
-                    const curpEstudianteFile = document.getElementById("academic_curp_file").files[0];
-                    const actaNacimiento = document.getElementById("academic_birth_certificate").files[0];
-                    const boleta = document.getElementById("academic_report_card").files[0];
+                    const religionElegida = valor("student_religion");
+                    const alumnoRegistro = {
+                        ...alumnoData,
+                        genero: valor("student_gender"),
+                        tipoSangre: valor("student_blood_type"),
+                        fechaNacimiento: {
+                            dia: valor("birth_day"),
+                            mes: valor("birth_month"),
+                            anio: valor("birth_year"),
+                        },
+                        enfermedad: valor("student_illness_details"),
+                        religion: religionElegida === "otro"
+                            ? (valor("other_religion").trim() || "Otro")
+                            : religionElegida,
+                        observaciones: valor("student_observations"),
+                        alergias: valor("student_food_environmental_allergy"),
+                        condicionNeurodivergente: document.querySelector('input[name="student_neurodivergent"]:checked')?.value || "no",
+                        neurodivergencia: Array.from(document.querySelectorAll('input[name="student_neurodivergent_type[]"]:checked')).map(cb => {
+                            if (cb.value === 'otro') {
+                                const otroInput = document.getElementById('neurodivergent_otro_especificar');
+                                return otroInput && otroInput.value ? `Otro: ${otroInput.value}` : 'Otro';
+                            }
+                            return cb.value;
+                        }),
+                        nivel: nivelPago,
+                        grado: valor("academic_newGrade"),
+                        escuelaProveniente: valor("academic_previous_school"),
+                        curp: valor("academic_curp").trim().toUpperCase(),
+                    };
 
-                    // ============================================
-                    // 2. GUARDAR PADRE Y ESTUDIANTE
-                    // ============================================
-                    const padreRef = await db.collection("inscripciones").add(padreData);
-                    idPadreDoc = padreRef.id;
+                    const archivosInscripcion = [
+                        { tipo: "ine", etiqueta: "INE del tutor", file: document.getElementById("parent_ine_file").files[0] },
+                        { tipo: "curp", etiqueta: "CURP del alumno", file: document.getElementById("academic_curp_file").files[0] },
+                        { tipo: "acta_nacimiento", etiqueta: "Acta de nacimiento", file: document.getElementById("academic_birth_certificate").files[0] },
+                        { tipo: "boleta", etiqueta: "Boleta", file: document.getElementById("academic_report_card").files[0] },
+                    ];
 
-                    idEstudianteDoc = await uploadAlumno(idPadreDoc, "");
-
-                    // ============================================
-                    // 3. SUBIR ARCHIVOS (solo si ambos docs existen)
-                    // ============================================
-                    const folderAlumno = `${document.getElementById("student_firstname").value} ${document.getElementById("student_lastname_father").value} ${document.getElementById("student_lastname_mother").value}_${idEstudianteDoc}`;
-                    const padreNombre = `${padreData.name} ${padreData.primerApellido} ${padreData.segundoApellido}`;
-
-                    const uploadPromises = [];
-
-                    if (inePadreFile) {
-                        uploadPromises.push(
-                            uploadCurpFile(inePadreFile, `${padreNombre}_${idPadreDoc}`, "ine")
-                                .then(url => db.collection("inscripciones").doc(idPadreDoc).update({ ine: url }))
-                        );
+                    // Se preparan y revisan los archivos antes de registrar nada
+                    // (las fotos del celular se reducen para no pasar de 5 MB)
+                    for (const item of archivosInscripcion) {
+                        if (!item.file) continue;
+                        item.file = await prepararArchivo(item.file);
+                        validarArchivoLocal(item.file, item.etiqueta);
                     }
-                    if (curpEstudianteFile) {
-                        uploadPromises.push(
-                            uploadCurpFile(curpEstudianteFile, folderAlumno, "curp")
-                                .then(url => db.collection("inscripciones").doc(idEstudianteDoc).update({ curpFile: url }))
-                        );
-                    }
-                    if (actaNacimiento) {
-                        uploadPromises.push(
-                            uploadCurpFile(actaNacimiento, folderAlumno, "acta_nacimiento")
-                                .then(url => db.collection("inscripciones").doc(idEstudianteDoc).update({ actaNacimiento: url }))
-                        );
-                    }
-                    if (boleta) {
-                        uploadPromises.push(
-                            uploadCurpFile(boleta, folderAlumno, "boleta")
-                                .then(url => db.collection("inscripciones").doc(idEstudianteDoc).update({ boleta: url }))
-                        );
-                    }
-
-                    await Promise.all(uploadPromises);
 
                     // ============================================
-                    // 4. ACTUALIZAR PADRE → LISTA DE ESTUDIANTES
+                    // 2. REGISTRAR TUTOR Y ALUMNO (en el servidor)
                     // ============================================
-                    await db.collection("inscripciones").doc(idPadreDoc).update({
-                        estudiantes: [{ idEstudiante: idEstudianteDoc, perfil: false }],
+                    const registrar = functions.httpsCallable("registrarInscripcion");
+                    const registro = await registrar({
+                        padre: padreData,
+                        alumno: alumnoRegistro,
+                        referidoPorId: new URLSearchParams(window.location.search).get("id"),
+                        testMode: STRIPE_CONFIG.isTestMode(),
                     });
+                    idPadreDoc = registro.data.idPadre;
+                    idEstudianteDoc = registro.data.idEstudiante;
 
-                    // --------------------------------------------
-                    // 4.1 AGREGAR REFERIDO POR (opcional)
-                    // --------------------------------------------
-                    const refId = new URLSearchParams(window.location.search).get("id");
-                    if (refId) {
-                        const docUser = await db.collection("usuarios").doc(refId).get();
-                        if (docUser.exists) {
-                            const u = docUser.data();
-                            await db.collection("inscripciones").doc(idPadreDoc).update({
-                                referidoPor: {
-                                    name: `${u.name} ${u.primerApellido} ${u.segundoApellido}`,
-                                    userId: refId
-                                }
-                            });
-                        }
+                    // ============================================
+                    // 3. SUBIR ARCHIVOS (por el servidor, uno a la vez)
+                    // ============================================
+                    for (const { tipo, file } of archivosInscripcion) {
+                        if (file) await subirArchivoInscripcion(idEstudianteDoc, tipo, file);
                     }
 
                     // ============================================
@@ -1154,20 +1595,14 @@
                     // ============================================
                     const crearPagoInscripcion = functions.httpsCallable("crearPagoInscripcion");
 
-                    const paymentAmount = getPaymentAmountByLevel();
-                    if (paymentAmount === null) {
-                        modal.hide();
-                        alert("El nivel escolar seleccionado no tiene un monto de inscripción definido. Por favor, verifica la información.");
-                        payButton.disabled = false;
-                        return;
-                    }
-
                     const result = await crearPagoInscripcion({
                         name: `${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido}`,
                         email: padreData.email,
                         currency: "mxn",
-                        amount: paymentAmount * 100,
-                        description: `Inscripción ${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido} - Ciclo 2026-2027`,
+                        idEstudiante: idEstudianteDoc,
+                        nivel: nivelPago,
+                        amount: Math.round(montoPago * 100),
+                        description: `Inscripción ${alumnoData.name} ${alumnoData.primerApellido} ${alumnoData.segundoApellido} - ${nivelPago} - Ciclo 2027-2028`,
                         request_three_d_secure: "automatic",
                         testMode: STRIPE_CONFIG.isTestMode()
                     });
@@ -1232,9 +1667,7 @@
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>⚠️ Error en el pago:</strong><br>${errorMessage}`;
 
-                        // Actualizar el link de pago alternativo según el nivel escolar
-                        document.getElementById("stripeURL").href = getStripeLinkByLevel();
-
+                        prepararEnlaceRespaldo(nivelPago);
                         errorModal.show();
                         return;
                     }
@@ -1242,12 +1675,34 @@
                     // ============================================
                     // 7. PAGO EXITOSO → GUARDAR REFERENCIA
                     // ============================================
-                    if (paymentIntent.status === "succeeded" || paymentIntent.status !== "succeeded") {
-                        paymentIntentId = paymentIntent.id;
+                    paymentIntentId = paymentIntent.id;
+                    if (paymentIntent.status !== "succeeded") {
+                        modal.hide();
+                        document.getElementById("paymentErrorReason").innerHTML =
+                            `<strong>El pago no se completó.</strong><br>Estado: ${paymentIntent.status}. Si te hicieron un cargo, no vuelvas a pagar y comunícate con la escuela indicando la referencia ${paymentIntent.id}.`;
+                        prepararEnlaceRespaldo(nivelPago);
+                        new bootstrap.Modal(
+                            document.getElementById("paymentErrorModal"),
+                            { backdrop: "static", keyboard: false }
+                        ).show();
+                        return;
+                    }
 
-                        await db.collection("inscripciones").doc(idEstudianteDoc).update({
-                            referenciaPago: paymentIntentId
-                        });
+                    if (paymentIntent.status === "succeeded") {
+                        // El servidor verifica el pago con Stripe y marca la inscripción como pagada
+                        let pagoConfirmado = false;
+                        try {
+                            const confirmacion = await functions.httpsCallable("confirmarPagoInscripcion")({
+                                testMode: STRIPE_CONFIG.isTestMode(),
+                                idEstudiante: idEstudianteDoc,
+                                paymentIntentId: paymentIntentId,
+                            });
+                            // El correo con el PDF se envía después, cuando el recibo ya está en pantalla
+                            pagoConfirmado = confirmacion.data && confirmacion.data.ok === true;
+                        } catch (errorConfirmacion) {
+                            console.error("No se pudo registrar la confirmación del pago:", errorConfirmacion);
+                            alert(`El pago se realizó, pero no pudimos registrar la confirmación. Conserva tu referencia ${paymentIntentId} y avísale a la escuela.`);
+                        }
 
                         // ============================================
                         // 8. GENERAR RECIBO PDF
@@ -1308,21 +1763,47 @@
                         }
 
 
-                        // Obtener la imagen y convertirla a base64
-                        const imageResponse = await fetch(
-                            "https://firebasestorage.googleapis.com/v0/b/escuelas-235df.appspot.com/o/IJFR%2Fjfr_logo.webp?alt=media&token=69dd35e3-4d3f-4515-84ae-44e994ae2bed"
-                        );
-                        const blob = await imageResponse.blob();
-                        const base64Image = await new Promise((resolve) => {
-                            const reader = new FileReader();
-                            reader.onloadend = () => resolve(reader.result.split(",")[1]);
-                            reader.readAsDataURL(blob);
-                        });
+                        // Logo del 20 Aniversario para la marca de agua (mismo origen que la página).
+                        // Si no carga, el recibo se genera igual, sin marca de agua.
+                        let logoAniversario = "";
+                        try {
+                            const respuestaLogo = await fetch("./assets/logo-20-aniversario.webp");
+                            if (respuestaLogo.ok) {
+                                const blobLogo = await respuestaLogo.blob();
+                                logoAniversario = await new Promise((resolve, reject) => {
+                                    const lector = new FileReader();
+                                    lector.onloadend = () => resolve(lector.result);
+                                    lector.onerror = reject;
+                                    lector.readAsDataURL(blobLogo);
+                                });
+                            }
+                        } catch (errorLogo) {
+                            console.warn("No se pudo cargar el logo del 20 Aniversario para el recibo:", errorLogo);
+                        }
 
                         const headerImageUrl = "https://firebasestorage.googleapis.com/v0/b/escuelas-235df.appspot.com/o/IJFR%2FRecibo_inscripcion%2Fencabezado.jpg?alt=media&token=6916e468-589b-48ba-9107-413bd32e9109";
 
                         // Formatear el método de pago
                         const formattedPaymentMethod = paymentMethodInfo.toUpperCase();
+
+                        // Aviso del envío del recibo por correo (el correo es el capturado en el formulario)
+                        const correoTutor = String(padreData.email)
+                            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+                        // El aviso se arma con el resultado esperado (el servidor envía el correo en segundo plano)
+                        // y se corrige en pantalla si el envío falla.
+                        const AVISOS_CORREO = {
+                            enviado: {
+                                icono: "bi-envelope-check",
+                                estilo: "background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;",
+                                texto: `Enviamos una copia de este recibo al correo registrado en el formulario: <strong style="overflow-wrap: anywhere;">${correoTutor}</strong>`,
+                            },
+                            error: {
+                                icono: "bi-envelope-exclamation",
+                                estilo: "background: #fff8e1; color: #7a5a00; border: 1px solid #ffe082;",
+                                texto: "No pudimos enviar el recibo al correo registrado. Descárgalo con el botón Compartir recibo.",
+                            },
+                        };
+                        const avisoCorreo = pagoConfirmado ? AVISOS_CORREO.enviado : AVISOS_CORREO.error;
 
                         const receiptContent = `
           <style>
@@ -1330,29 +1811,31 @@
               position: relative;
               background: white;
             }
-            #receiptContent::before {
-              content: "";
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              width: 300px;
-              height: 300px;
-              background-image: url('data:image/webp;base64,${base64Image}');
-              background-size: contain;
-              background-repeat: no-repeat;
-              background-position: center;
-              opacity: 0.05;
-              z-index: 0;
-              pointer-events: none;
+            .receipt-container .card {
+              position: relative;
+              overflow: hidden;
+              background: #ffffff;
             }
-            .receipt-container {
+            .receipt-container .card-body {
               position: relative;
               z-index: 1;
+            }
+            .receipt-marca-agua {
+              position: absolute;
+              top: 56%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              width: 80%;
+              max-width: 420px;
+              height: auto;
+              opacity: 0.08;
+              pointer-events: none;
+              z-index: 0;
             }
           </style>
           <div class="receipt-container" style="max-width: 210mm; margin: 0 auto;">
             <div class="card shadow-sm" style="width: 100%; border: none;">
+              ${logoAniversario ? `<img class="receipt-marca-agua" src="${logoAniversario}" alt="">` : ""}
               <!-- Encabezado -->
               <div style="width: 100%; line-height: 0; margin: 0; padding: 0;">
                 <img src="${headerImageUrl}"
@@ -1380,7 +1863,7 @@
                           <i class="bi bi-journal-text me-1"></i><strong>Concepto:</strong>
                         </td>
                         <td class="py-2 text-end" style="font-weight: 600;">
-                          Inscripción Ciclo Escolar 2026-2027 (1ª parcialidad de 2)
+                          Inscripción Ciclo Escolar 2027-2028 - ${nivelPago}
                         </td>
                       </tr>
                       <tr style="border-bottom: 1px solid #e9ecef;">
@@ -1404,7 +1887,7 @@
                           <i class="bi bi-credit-card me-1"></i><strong>Método de pago:</strong>
                         </td>
                         <td class="py-2 text-end">
-                          <span style="background: #e7f3ff; color: #0066cc; padding: 4px 12px; border-radius: 12px; font-weight: 600; font-size: 12px; border: 1px solid #b3d9ff;">
+                          <span style="display: inline-block; background: #e7f3ff; color: #0066cc; padding: 4px 12px; border-radius: 12px; font-weight: 600; font-size: 11px; line-height: 1.3; border: 1px solid #b3d9ff; text-align: center;">
                             ${formattedPaymentMethod}
                           </span>
                         </td>
@@ -1420,7 +1903,7 @@
                     <i class="bi bi-cash-stack me-1"></i><strong>Total Pagado</strong>
                   </div>
                   <div style="color: #28a745; font-size: 28px; font-weight: bold;">
-                    ${formatMXN(paymentAmount)}
+                    ${formatoMoneda(montoPago)}
                   </div>
                 </div>
 
@@ -1442,7 +1925,7 @@
                       <div style="color: #6c757d; font-size: 12px; margin-bottom: 4px;">
                         <i class="bi bi-upc me-1"></i><strong>Referencia</strong>
                       </div>
-                      <code style="background: white; padding: 4px 8px; border-radius: 4px; border: 1px solid #dee2e6; font-size: 11px;">
+                      <code style="display: block; background: white; padding: 4px 8px; border-radius: 4px; border: 1px solid #dee2e6; font-size: 11px; word-break: break-all; overflow-wrap: anywhere;">
                         REF-${paymentIntent.id.toUpperCase()}
                       </code>
                     </div>
@@ -1450,6 +1933,10 @@
                 </div>
 
                 <hr class="my-2" style="border-color: #dee2e6;">
+
+                <div id="avisoCorreoRecibo" class="text-center mb-2" style="font-size: 12px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; ${avisoCorreo.estilo}">
+                  <i class="bi ${avisoCorreo.icono} me-1"></i>${avisoCorreo.texto}
+                </div>
 
                 <div class="text-center" style="color: #6c757d; font-size: 11px; line-height: 1.4;">
                   <p class="mb-1">
@@ -1460,12 +1947,9 @@
                     <i class="bi bi-headset me-1"></i>
                     Para dudas o aclaraciones contactar a:
                   </p>
-                  <p class="mb-1">
-                    <i class="bi bi-envelope me-1"></i>
-                    contabilidad@institutojfr.edu.mx
-                    <span class="mx-1">|</span>
-                    <i class="bi bi-telephone me-1"></i>
-                    446 146 6076
+                  <p class="mb-1" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px;">
+                    <span style="white-space: nowrap;"><i class="bi bi-envelope me-1"></i>contabilidad@institutojfr.edu.mx</span>
+                    <span style="white-space: nowrap;"><i class="bi bi-telephone me-1"></i>446 146 6076</span>
                   </p>
                   <p class="mt-2 mb-0 fst-italic" style="font-size: 10px;">
                     Documento generado electrónicamente – No tiene validez fiscal
@@ -1493,35 +1977,10 @@
                             newShareBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generando PDF...';
 
                             try {
-                                const element = document.getElementById("receiptContent");
-
-                                // Esperar carga de imágenes del recibo
-                                const images = element.querySelectorAll("img");
-                                await Promise.all(
-                                    Array.from(images).map((img) => {
-                                        return new Promise((resolve, reject) => {
-                                            if (img.complete) resolve();
-                                            img.onload = resolve;
-                                            img.onerror = reject;
-                                        });
-                                    })
-                                );
-
-                                // Configuración PDF
-                                const opt = {
-                                    margin: [0.4, 0.3, 0.4, 0.3],
-                                    filename: `Recibo_Inscripcion_${moment().format("YYYYMMDD_HHmmss")}.pdf`,
-                                    html2canvas: {
-                                        scale: 2,
-                                        useCORS: true,
-                                        logging: false,
-                                        backgroundColor: '#ffffff'
-                                    },
-                                    jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
-                                };
+                                const opt = { filename: `Recibo_Inscripcion_${moment().format("YYYYMMDD_HHmmss")}.pdf` };
 
                                 // Generar PDF como blob
-                                const pdfBlob = await html2pdf().from(element).set(opt).outputPdf("blob");
+                                const pdfBlob = await crearPdfRecibo(document.getElementById("receiptContent"), opt.filename);
 
                                 // Detectar dispositivo móvil
                                 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -1623,6 +2082,17 @@
                         );
 
                         modalSuccess.show();
+
+                        // El servidor genera el PDF y lo envía por correo (en segundo plano)
+                        if (pagoConfirmado) {
+                            // Se guarda la promesa para que "Cerrar" espere el envío antes de reiniciar la página
+                            window.envioReciboEnCurso = enviarReciboCorreo({
+                                funcionesFirebase: functions,
+                                idEstudiante: idEstudianteDoc,
+                                paymentIntentId: paymentIntentId,
+                                avisoError: AVISOS_CORREO.error,
+                            });
+                        }
                         return;
                     }
 
@@ -1640,90 +2110,230 @@
 
 
 
-        function uploadCurpFile(file, usuario, carpeta) {
-            // Validate inputs
-            if (!file || !usuario || !carpeta) {
-                console.error("Faltan parámetros para la subida del archivo");
-                return Promise.reject("Parámetros inválidos");
+        // PDF del recibo (se usa al compartir/descargar y para adjuntarlo al correo)
+        async function crearPdfRecibo(element, filename) {
+            // Esperar carga de imágenes del recibo
+            await Promise.all(
+                Array.from(element.querySelectorAll("img")).map((img) =>
+                    new Promise((resolve, reject) => {
+                        if (img.complete) resolve();
+                        img.onload = resolve;
+                        img.onerror = reject;
+                    })
+                )
+            );
+            const opt = {
+                margin: [0.4, 0.3, 0.4, 0.3],
+                filename,
+                html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
+                jsPDF: { unit: "mm", format: "letter", orientation: "portrait" },
+            };
+            return html2pdf().from(element).set(opt).outputPdf("blob");
+        }
+
+        // Pide al servidor enviar el recibo (con su PDF, que genera el servidor) al correo registrado.
+        // Nunca lanza: si falla, el recibo sigue disponible para descargar y se cambia el aviso en pantalla.
+        async function enviarReciboCorreo({ funcionesFirebase, idEstudiante, paymentIntentId, avisoError }) {
+            let enviado = false;
+            try {
+                const respuesta = await funcionesFirebase.httpsCallable("enviarReciboPorCorreo")({
+                    testMode: STRIPE_CONFIG.isTestMode(),
+                    idEstudiante,
+                    paymentIntentId,
+                });
+                enviado = respuesta.data && respuesta.data.correoEnviado === true;
+            } catch (error) {
+                console.error("No se pudo enviar el recibo por correo:", error);
             }
 
-            const storage = firebase.storage();
-            const storageRef = storage.ref();
-            const uploadPath = `inscripciones/${usuario}/${carpeta}/${file.name}`;
-            const uploadTask = storageRef.child(uploadPath).put(file);
+            if (!enviado) {
+                const aviso = document.getElementById("avisoCorreoRecibo");
+                if (aviso) {
+                    aviso.style.cssText = `font-size: 12px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; ${avisoError.estilo}`;
+                    aviso.innerHTML = `<i class="bi ${avisoError.icono} me-1"></i>${avisoError.texto}`;
+                }
+            }
+        }
 
-            return new Promise((resolve, reject) => {
-                uploadTask.on(
-                    firebase.storage.TaskEvent.STATE_CHANGED,
-                    null,
-                    (error) => {
-                        console.error("Error al subir archivo", error);
-                        reject(error);
-                    },
-                    () => {
-                        uploadTask.snapshot.ref
-                            .getDownloadURL()
-                            .then((downloadURL) => resolve(downloadURL))
-                            .catch((error) => {
-                                console.error("Error obteniendo URL de descarga", error);
-                                reject(error);
-                            });
+        // Archivos: el servidor es quien los guarda (las reglas de Storage no permiten subir sin sesión)
+        const TIPOS_MIME_ARCHIVO = {
+            pdf: "application/pdf",
+            jpg: "image/jpeg",
+            jpeg: "image/jpeg",
+            png: "image/png",
+            webp: "image/webp",
+        };
+        const MAX_BYTES_ARCHIVO = 5 * 1024 * 1024;
+
+        function tipoMimeArchivo(file) {
+            const extension = (file.name.split(".").pop() || "").toLowerCase();
+            return Object.values(TIPOS_MIME_ARCHIVO).includes(file.type)
+                ? file.type
+                : TIPOS_MIME_ARCHIVO[extension] || "";
+        }
+
+        // ---------- Tomar foto con la cámara (campos de archivo) ----------
+        // Los navegadores de escritorio no ofrecen "Tomar foto" en el selector de archivos, así que
+        // cada campo lleva su propio botón. Necesita HTTPS (o localhost); si no hay cámara, no se agrega.
+        (function () {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+            const modalEl = document.getElementById("camaraModal");
+            const video = document.getElementById("camaraVideo");
+            const avisoError = document.getElementById("camaraError");
+            const botonCapturar = document.getElementById("camaraCapturar");
+            const modal = new bootstrap.Modal(modalEl);
+            let flujo = null;
+            let campoDestino = null;
+            let abierto = false;
+
+            const detener = () => {
+                if (flujo) flujo.getTracks().forEach((pista) => pista.stop());
+                flujo = null;
+                video.srcObject = null;
+            };
+
+            modalEl.addEventListener("shown.bs.modal", async () => {
+                abierto = true;
+                avisoError.style.display = "none";
+                botonCapturar.disabled = true;
+                try {
+                    const nuevoFlujo = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: "environment" } },
+                        audio: false,
+                    });
+                    if (!abierto) {
+                        // Se cerró el modal mientras se pedía el permiso
+                        nuevoFlujo.getTracks().forEach((pista) => pista.stop());
+                        return;
                     }
-                );
+                    flujo = nuevoFlujo;
+                    video.srcObject = flujo;
+                    await video.play();
+                    botonCapturar.disabled = false;
+                } catch (error) {
+                    console.warn("No se pudo abrir la cámara:", error);
+                    avisoError.textContent =
+                        error && error.name === "NotAllowedError"
+                            ? "Permite el acceso a la cámara en el navegador para tomar la foto, o usa Seleccionar archivo."
+                            : "No se pudo abrir la cámara. Usa Seleccionar archivo.";
+                    avisoError.style.display = "block";
+                }
+            });
+
+            modalEl.addEventListener("hidden.bs.modal", () => {
+                abierto = false;
+                detener();
+            });
+
+            botonCapturar.addEventListener("click", () => {
+                if (!campoDestino || !video.videoWidth) return;
+                const escala = Math.min(1, 2000 / Math.max(video.videoWidth, video.videoHeight));
+                const lienzo = document.createElement("canvas");
+                lienzo.width = Math.round(video.videoWidth * escala);
+                lienzo.height = Math.round(video.videoHeight * escala);
+                lienzo.getContext("2d").drawImage(video, 0, 0, lienzo.width, lienzo.height);
+                lienzo.toBlob((blob) => {
+                    if (!blob) return;
+                    const archivo = new File([blob], `foto_${campoDestino.id}.jpg`, {
+                        type: "image/jpeg",
+                        lastModified: Date.now(),
+                    });
+                    const lista = new DataTransfer();
+                    lista.items.add(archivo);
+                    campoDestino.files = lista.files;
+                    campoDestino.classList.remove("error");
+                    campoDestino.dispatchEvent(new Event("change", { bubbles: true }));
+                    modal.hide();
+                }, "image/jpeg", 0.9);
+            });
+
+            document.querySelectorAll('input[type="file"]').forEach((campo) => {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "btn btn-outline-primary btn-sm mt-2";
+                boton.innerHTML = '<i class="bi bi-camera me-1"></i>Tomar foto';
+                boton.addEventListener("click", () => {
+                    campoDestino = campo;
+                    modal.show();
+                });
+                campo.insertAdjacentElement("afterend", boton);
+            });
+        })();
+
+        // Enlaces de pago de Stripe (Payment Links) para cuando falla el cobro con tarjeta, según el nivel
+        const ENLACES_PAGO_RESPALDO = {
+            Primaria: "https://buy.stripe.com/28E9AS8mTb9Qe7i0cWgA804",
+            Secundaria: "https://buy.stripe.com/28EbJ0gTpcdU0gsgbUgA805",
+        };
+
+        function prepararEnlaceRespaldo(nivel) {
+            const tarjeta = document.getElementById("stripeLinkCard");
+            const enlace = document.getElementById("stripeURL");
+            const url = Object.prototype.hasOwnProperty.call(ENLACES_PAGO_RESPALDO, nivel)
+                ? ENLACES_PAGO_RESPALDO[nivel]
+                : "";
+            // Son enlaces de producción: en modo prueba no se muestran para no hacer un cobro real
+            const visible = !!url && !STRIPE_CONFIG.isTestMode();
+            enlace.href = visible ? url : "#";
+            tarjeta.style.display = visible ? "" : "none";
+        }
+
+        // Las fotos tomadas con el celular pesan varios MB: se reducen a 2000 px y se guardan como JPG.
+        // Los PDF, y las imágenes que el navegador no pueda procesar, se envían sin cambios.
+        async function prepararArchivo(file) {
+            if (!tipoMimeArchivo(file).startsWith("image/") || typeof createImageBitmap !== "function") {
+                return file;
+            }
+            try {
+                const imagen = await createImageBitmap(file, { imageOrientation: "from-image" });
+                const escala = Math.min(1, 2000 / Math.max(imagen.width, imagen.height));
+                const lienzo = document.createElement("canvas");
+                lienzo.width = Math.max(1, Math.round(imagen.width * escala));
+                lienzo.height = Math.max(1, Math.round(imagen.height * escala));
+                const contexto = lienzo.getContext("2d");
+                contexto.fillStyle = "#ffffff";
+                contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+                contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+                if (imagen.close) imagen.close();
+                const blob = await new Promise((resolve) => lienzo.toBlob(resolve, "image/jpeg", 0.85));
+                if (!blob || blob.size >= file.size) return file;
+                const nombre = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+                return new File([blob], nombre, { type: "image/jpeg", lastModified: Date.now() });
+            } catch (error) {
+                console.warn("No se pudo reducir la imagen; se envía sin cambios:", error);
+                return file;
+            }
+        }
+
+        function validarArchivoLocal(file, etiqueta) {
+            if (!tipoMimeArchivo(file)) {
+                throw new Error(`${etiqueta}: usa un archivo PDF, JPG, PNG o WEBP.`);
+            }
+            if (file.size > MAX_BYTES_ARCHIVO) {
+                throw new Error(`${etiqueta}: el archivo no puede pesar más de 5 MB.`);
+            }
+        }
+
+        function leerArchivoBase64(file) {
+            return new Promise((resolve, reject) => {
+                const lector = new FileReader();
+                lector.onload = () => resolve(String(lector.result).split(",")[1]);
+                lector.onerror = () => reject(new Error("No se pudo leer el archivo."));
+                lector.readAsDataURL(file);
             });
         }
 
-        async function uploadAlumno(idPadre, idPago) {
-            try {
-                const dia = document.getElementById("birth_day").value;
-                const mes = document.getElementById("birth_month").value;
-                const año = document.getElementById("birth_year").value;
-                const fechaNacimiento = `${año}-${mes}-${dia}`;
-                const timestamp = moment(fechaNacimiento, "YYYY-MM-DD").valueOf();
-
-                const docRef = await db.collection("inscripciones").add({
-                    idPadre,
-                    name: document.getElementById("student_firstname").value,
-                    primerApellido: document.getElementById("student_lastname_father")
-                        .value,
-                    segundoApellido: document.getElementById("student_lastname_mother")
-                        .value,
-                    genero: document.getElementById("student_gender").value,
-                    tipoSangre: document.getElementById("student_blood_type").value,
-                    fechaNacimiento: firebase.firestore.Timestamp.fromMillis(timestamp),
-                    enfermedad: document.getElementById("student_illness_details")
-                        .value,
-                    religion: document.getElementById("student_religion").value,
-                    observaciones: document.getElementById("student_observations")
-                        .value,
-                    alergias: document.getElementById("student_food_environmental_allergy")
-                        .value,
-                    condicionNeurodivergente: document.querySelector('input[name="student_neurodivergent"]:checked')?.value || "no",
-                    neurodivergencia: Array.from(document.querySelectorAll('input[name="student_neurodivergent_type[]"]:checked')).map(cb => {
-                        if (cb.value === 'otro') {
-                            const otroInput = document.getElementById('neurodivergent_otro_especificar');
-                            return otroInput && otroInput.value ? `Otro: ${otroInput.value}` : 'Otro';
-                        }
-                        return cb.value;
-                    }),
-                    nivelEscolarProximo:
-                        document.getElementById("academic_newLevel").value,
-                    gradoProximo: document.getElementById("academic_newGrade").value,
-                    cicloEscolar: document.getElementById("ciclo").value,
-                    escuelaProveniente: document.getElementById(
-                        "academic_previous_school"
-                    ).value,
-                    rol: "Estudiante/Alumno",
-                    curp: document.getElementById("academic_curp").value,
-                    createdAt: new Date(),
-                    referenciaPago: idPago || "",
-                });
-
-                return docRef.id;
-            } catch (error) {
-                console.error("Error añadiendo documento: ", error);
-                throw error;
-            }
+        async function subirArchivoInscripcion(idEstudiante, tipo, file) {
+            const datos = await leerArchivoBase64(file);
+            const subir = functions.httpsCallable("subirArchivoInscripcion");
+            await subir({
+                idEstudiante,
+                tipo,
+                nombre: file.name,
+                contentType: tipoMimeArchivo(file),
+                datos,
+            });
         }
 
         let currentPage = 0;
@@ -1733,25 +2343,6 @@
         const nextButtons = document.querySelectorAll(".next");
         const prevButtons = document.querySelectorAll(".prev");
 
-        const PAYMENT_CONFIG = {
-            Primaria: { amount: 10000, stripeLink: "https://buy.stripe.com/dRm3cu32z6TA1kw6BkgA802" },
-            Secundaria: { amount: 12000, stripeLink: "https://buy.stripe.com/aFacN49qXdhYaV6e3MgA803" },
-        };
-
-        function getPaymentAmountByLevel() {
-            const level = document.getElementById("academic_newLevel").value;
-            return PAYMENT_CONFIG[level]?.amount ?? null;
-        }
-
-        function getStripeLinkByLevel() {
-            const level = document.getElementById("academic_newLevel").value;
-            return PAYMENT_CONFIG[level]?.stripeLink ?? "#";
-        }
-
-        function formatMXN(amount) {
-            return "$" + amount.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN";
-        }
-
         function showPage(index) {
             pages.forEach((page, i) =>
                 page.classList.toggle("active", i === index)
@@ -1760,15 +2351,6 @@
                 step.classList.toggle("active", i <= index);
             });
             updateLines(index);
-            if (index === 4) {
-                const amount = getPaymentAmountByLevel();
-                const display = document.getElementById("payment-amount-display");
-                if (amount !== null) {
-                    display.textContent = formatMXN(amount);
-                } else {
-                    display.textContent = "Monto no disponible para el nivel seleccionado";
-                }
-            }
         }
 
         function updateLines(index) {
@@ -1781,6 +2363,117 @@
             });
         }
 
+        // ---------- Validación de CURP ----------
+        // Estructura: 4 letras + fecha AAMMDD + sexo (H/M) + entidad (2 letras)
+        // + 3 consonantes internas + homoclave + dígito verificador.
+        const CURP_REGEX = /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+
+        // Devuelve "" si la CURP es válida, o el mensaje de error en español.
+        function obtenerErrorCurp(valor) {
+            const curp = String(valor).trim().toUpperCase();
+
+            if (curp.length !== 18) {
+                return "La CURP debe tener 18 caracteres.";
+            }
+            // En modo prueba se permite una CURP ficticia (18 letras o números)
+            if (STRIPE_CONFIG.isTestMode()) {
+                return /^[A-Z0-9]{18}$/.test(curp) ? "" : "En modo prueba la CURP debe tener 18 letras o números.";
+            }
+            if (!CURP_REGEX.test(curp)) {
+                return "El formato de la CURP no es válido. Revisa que esté bien capturada.";
+            }
+
+            // La homoclave (posición 17) es un dígito para nacidos hasta 1999 y una letra desde 2000
+            const anio = (/\d/.test(curp[16]) ? 1900 : 2000) + parseInt(curp.substr(4, 2), 10);
+            const mes = parseInt(curp.substr(6, 2), 10);
+            const dia = parseInt(curp.substr(8, 2), 10);
+            const fecha = new Date(anio, mes - 1, dia);
+            if (
+                fecha.getFullYear() !== anio ||
+                fecha.getMonth() !== mes - 1 ||
+                fecha.getDate() !== dia ||
+                fecha > new Date()
+            ) {
+                return "La fecha de nacimiento contenida en la CURP no es válida.";
+            }
+
+            // Dígito verificador (posición 18)
+            const diccionario = "0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            let suma = 0;
+            for (let i = 0; i < 17; i++) {
+                suma += diccionario.indexOf(curp[i]) * (18 - i);
+            }
+            const digito = (10 - (suma % 10)) % 10;
+            if (digito !== parseInt(curp[17], 10)) {
+                return "El dígito verificador de la CURP no coincide. Revisa que esté bien capturada.";
+            }
+
+            return "";
+        }
+
+        // Mayúsculas, solo letras y números, máximo 18 caracteres
+        function limpiarCurp(valor) {
+            return String(valor).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 18);
+        }
+
+        function mostrarErrorCurp(mensaje) {
+            const input = document.getElementById("academic_curp");
+            const aviso = document.getElementById("curp_error");
+            input.classList.toggle("error", !!mensaje);
+            aviso.textContent = mensaje;
+            aviso.style.display = mensaje ? "block" : "none";
+        }
+
+        (function () {
+            const curpInput = document.getElementById("academic_curp");
+
+            // Solo mayúsculas y caracteres alfanuméricos, máximo 18
+            curpInput.addEventListener("input", () => {
+                const limpio = limpiarCurp(curpInput.value);
+                if (limpio !== curpInput.value) {
+                    // Reasignar value manda el cursor al final: se restaura donde estaba el usuario
+                    const posicion = limpiarCurp(curpInput.value.slice(0, curpInput.selectionStart)).length;
+                    curpInput.value = limpio;
+                    curpInput.setSelectionRange(posicion, posicion);
+                }
+                // Si ya había un error, se limpia en cuanto el valor es correcto
+                if (curpInput.classList.contains("error") && !obtenerErrorCurp(limpio)) {
+                    mostrarErrorCurp("");
+                }
+            });
+
+            // Al salir del campo: validar solo si capturaron algo (el campo es opcional)
+            curpInput.addEventListener("blur", () => {
+                mostrarErrorCurp(curpInput.value.trim() ? obtenerErrorCurp(curpInput.value) : "");
+            });
+        })();
+
+        // ---------- Primera letra en mayúscula ----------
+        // Campos de texto (y áreas de texto) excepto la CURP; correo, teléfonos y archivos no aplican
+        function capitalizarPrimeraLetra(campo) {
+            if (!campo.matches('input[type="text"], textarea')) return;
+            if (campo.id === "academic_curp" || campo.disabled || campo.readOnly) return;
+
+            const valor = campo.value;
+            const i = valor.search(/\S/); // primer carácter que no sea espacio
+            if (i < 0) return;
+
+            const letra = valor[i];
+            const mayuscula = letra.toLocaleUpperCase("es-MX");
+            // Si no cambia (ya es mayúscula, número, símbolo) o cambia de longitud (ej. ß), no se toca
+            if (letra === mayuscula || mayuscula.length !== letra.length) return;
+
+            // Reasignar value manda el cursor al final: se restaura donde estaba el usuario
+            const posicion = campo.selectionStart;
+            campo.value = valor.slice(0, i) + mayuscula + valor.slice(i + 1);
+            campo.setSelectionRange(posicion, posicion);
+        }
+
+        document.addEventListener("input", (e) => {
+            if (e.isComposing) return; // no interferir con teclados IME mientras componen texto
+            capitalizarPrimeraLetra(e.target);
+        });
+
         function validatePage(index) {
             const inputs = pages[index].querySelectorAll("input, select, textarea");
             let isValid = true;
@@ -1788,23 +2481,26 @@
             inputs.forEach((input) => {
                 if (input.required && !input.value.trim()) {
                     isValid = false;
-                    input.style.borderColor = "#A60311";
                     input.classList.add("error");
                 } else if (input.type === "email" && input.value.trim()) {
                     // Validar correo electrónico
                     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                     if (!emailPattern.test(input.value.trim())) {
                         isValid = false;
-                        input.style.borderColor = "red";
                         input.classList.add("error");
                     } else {
-                        input.style.borderColor = "#ccc";
                         input.classList.remove("error");
                     }
+                } else if (input.id === "academic_curp") {
+                    // CURP: opcional, pero si se captura debe ser válida
+                    const errorCurp = input.value.trim() ? obtenerErrorCurp(input.value) : "";
+                    mostrarErrorCurp(errorCurp);
+                    if (errorCurp) isValid = false;
                 } else {
-                    input.style.borderColor = "#ccc";
                     input.classList.remove("error");
                 }
+                // El color del borde lo define el CSS (.error); no se fija en línea
+                input.style.borderColor = "";
             });
 
             if (!isValid) {
@@ -4427,12 +5123,27 @@
                 }
             });
 
+            // Religión: mostrar campo de texto cuando seleccionan "Otro"
+            const religionSelect = document.getElementById("student_religion");
+            const otherReligionContainer = document.getElementById("otherReligionContainer");
+            const otherReligionInput = document.getElementById("other_religion");
+
+            religionSelect.addEventListener("change", function () {
+                if (this.value === "otro") {
+                    otherReligionContainer.style.display = "block";
+                    otherReligionInput.required = true;
+                    otherReligionInput.focus();
+                } else {
+                    otherReligionContainer.style.display = "none";
+                    otherReligionInput.required = false;
+                    otherReligionInput.value = "";
+                }
+            });
+
             // Configuración de grados por nivel escolar
             const gradosPorNivel = {
-                Preescolar: ["1ro.", "2do.", "3ro."],
                 Primaria: ["1ro.", "2do.", "3ro.", "4to.", "5to.", "6to."],
                 Secundaria: ["7o.", "8o.", "9o."],
-                Preparatoria: ["1ro.", "2do.", "3ro."],
             };
 
             // Obtener referencias a los elementos del nuevo grado a cursar
@@ -4446,11 +5157,11 @@
 
                 // Limpiar el select de grados
                 gradoNewSelect.innerHTML =
-                    '<option value="seleccione">Seleccione</option>';
+                    '<option value="">Seleccione</option>';
 
                 // Si se seleccionó un nivel válido
                 if (
-                    nivelSeleccionado !== "seleccione" &&
+                    nivelSeleccionado !== "" &&
                     gradosPorNivel[nivelSeleccionado]
                 ) {
                     // Agregar las opciones correspondientes al nivel
@@ -4471,6 +5182,10 @@
 
             // Agregar el evento change al select de nivel Nuevo
             nivelNewSelect.addEventListener("change", actualizarGradosNuevos);
+
+            // El monto mostrado en el paso de pago depende del nivel escolar
+            nivelNewSelect.addEventListener("change", actualizarMontoPago);
+            actualizarMontoPago();
 
             // Inicializar el estado del select de grados Nuevos
             gradoNewSelect.disabled = true;
@@ -4593,6 +5308,28 @@
                     window.location.reload();
                 });
             }
+
+            // Modal del recibo: "Cerrar" y la X reinician el formulario. Si el correo aún se está
+            // enviando, se espera (máximo 30 s), porque recargar la página interrumpiría el envío.
+            const botonesCerrarRecibo = ['closeReceipt', 'closeReceiptX']
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+            let cerrandoRecibo = false;
+            const cerrarRecibo = async () => {
+                if (cerrandoRecibo) return;
+                cerrandoRecibo = true;
+                botonesCerrarRecibo.forEach((b) => (b.disabled = true));
+                const botonCerrar = document.getElementById('closeReceipt');
+                if (window.envioReciboEnCurso && botonCerrar) {
+                    botonCerrar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando recibo...';
+                    await Promise.race([
+                        window.envioReciboEnCurso,
+                        new Promise((resolve) => setTimeout(resolve, 30000)),
+                    ]);
+                }
+                window.location.reload();
+            };
+            botonesCerrarRecibo.forEach((b) => b.addEventListener('click', cerrarRecibo));
         });
     </script>
     <!--

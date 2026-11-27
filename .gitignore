@@ -1,0 +1,35 @@
+# Archivos de configuración con información sensible
+.env
+.env.local
+.env.*.local
+
+# Node modules
+node_modules/
+functions/node_modules/
+
+# Firebase
+.firebase/
+.firebaserc
+firebase-debug.log
+firebase-debug.*.log
+functions/.runtimeconfig.json
+.runtimeconfig.json
+.secret.local
+firebase.json
+
+# Backend (Cloud Functions): Pages sirve desde la raíz y publicaría este código
+functions/
+
+# Documentación interna del backend (nombres de secretos, funciones y correos)
+README.md
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
