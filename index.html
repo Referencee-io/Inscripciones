@@ -462,6 +462,24 @@
             font-size: 18px;
         }
 
+        .payment-note.payment-note-info {
+            margin-top: 0;
+            border-left-color: var(--jfr-blue);
+            background: #eef2fa;
+            color: var(--jfr-blue);
+            font-weight: normal;
+        }
+
+        .payment-note.payment-note-info i {
+            color: var(--jfr-blue);
+        }
+
+        .payment-note.payment-note-info a {
+            color: inherit;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
         #pay-button {
             background: #8f7220;
         }
@@ -969,16 +987,16 @@
             <label for="academic_previous_school">Escuela de Procedencia</label>
             <input type="text" name="academic_previous_school" id="academic_previous_school" required />
 
-            <label for="academic_report_card">ANEXOS REQUERIDOS</label>
+            <label for="academic_report_card">ANEXOS</label>
             <p>Boleta de Calificaciones/Certificado de Estudios</p>
-            <input type="file" name="academic_report_card" id="academic_report_card" accept="image/*,application/pdf" required />
+            <input type="file" name="academic_report_card" id="academic_report_card" accept="image/*,application/pdf" />
             <p>CURP</p>
             <input type="text" name="academic_curp" id="academic_curp" class="uppercase-input" maxlength="18"
                 autocomplete="off" placeholder="18 caracteres" />
             <div id="curp_error" class="text-danger small mb-2" style="display: none" role="alert"></div>
             <input type="file" name="academic_curp_file" id="academic_curp_file" accept="image/*,application/pdf" />
             <p>Acta de Nacimiento</p>
-            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate" accept="image/*,application/pdf" required />
+            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate" accept="image/*,application/pdf" />
 
             <!-- Contenedor de botones -->
             <div class="button-container">
@@ -1022,7 +1040,7 @@
             </div>
 
             <label for="parent_ine_file">INE</label>
-            <input type="file" name="parent_ine_file" id="parent_ine_file" accept="image/*,application/pdf" required />
+            <input type="file" name="parent_ine_file" id="parent_ine_file" accept="image/*,application/pdf" />
 
             <div class="row g-3 align-items-center">
                 <div class="col-md-6">
@@ -1169,6 +1187,12 @@
             <div class="payment-note" role="note">
                 <i class="bi bi-megaphone-fill"></i>
                 <span>Promoción del 50% válida solo el 5 de diciembre del 2026</span>
+            </div>
+
+            <div class="payment-note payment-note-info" role="note">
+                <i class="bi bi-envelope-paper-fill"></i>
+                <span>Los documentos que no hayas adjuntado deben enviarse al correo
+                    <a href="mailto:admisiones@institutojfr.edu.mx">admisiones@institutojfr.edu.mx</a></span>
             </div>
 
             <div id="stripe-container">
