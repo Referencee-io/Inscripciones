@@ -985,7 +985,11 @@
             </div>
 
             <label for="academic_previous_school">Escuela de Procedencia</label>
-            <select name="academic_previous_school" id="academic_previous_school" required>
+            <!-- Primaria: selector de escuelas (con "Otra"). Otros niveles: campo de texto -->
+            <input type="text" name="academic_previous_school_text" id="academic_previous_school_text"
+                maxlength="150" required />
+
+            <select name="academic_previous_school" id="academic_previous_school" style="display: none">
                 <option value="">Seleccione</option>
                 <option value="Cendi Carlitos">Cendi Carlitos</option>
                 <option value="Cendi Santa Fe">Cendi Santa Fe</option>
@@ -1424,6 +1428,17 @@
         ];
         const MONTO_ESCUELA_ESPECIAL = 4000;
 
+        // Escuela de procedencia capturada: selector (o "Otra") si el nivel por cursar es Primaria; de lo contrario, texto libre
+        function obtenerEscuelaProcedencia() {
+            if (document.getElementById("academic_newLevel").value === "Primaria") {
+                const elegida = document.getElementById("academic_previous_school").value;
+                return elegida === "otra"
+                    ? document.getElementById("other_previous_school").value.trim()
+                    : elegida;
+            }
+            return document.getElementById("academic_previous_school_text").value.trim();
+        }
+
         function tieneMontoEspecial(escuela) {
             return ESCUELAS_MONTO_ESPECIAL.includes(
                 String(escuela || "").trim().replace(/\s+/g, " ").toUpperCase()
@@ -1443,7 +1458,7 @@
         // Refleja en la pantalla de pago el monto del nivel elegido en el paso 2
         function actualizarMontoPago() {
             const nivel = document.getElementById("academic_newLevel").value;
-            const escuela = document.getElementById("academic_previous_school").value;
+            const escuela = obtenerEscuelaProcedencia();
             const monto = obtenerMontoInscripcion(nivel, escuela);
             document.getElementById("payment-amount").textContent =
                 monto !== null ? formatoMoneda(monto) : "Selecciona el nivel escolar en el paso 2";
@@ -1535,7 +1550,7 @@
                 const nivelPago = document.getElementById("academic_newLevel").value;
                 const montoPago = obtenerMontoInscripcion(
                     nivelPago,
-                    document.getElementById("academic_previous_school").value
+                    obtenerEscuelaProcedencia()
                 );
                 if (montoPago === null) {
                     alert("Selecciona el nivel escolar en el paso 2 para calcular el monto a pagar.");
@@ -1620,9 +1635,7 @@
                         }),
                         nivel: nivelPago,
                         grado: valor("academic_newGrade"),
-                        escuelaProveniente: valor("academic_previous_school") === "otra"
-                            ? valor("other_previous_school").trim()
-                            : valor("academic_previous_school"),
+                        escuelaProveniente: obtenerEscuelaProcedencia(),
                         curp: valor("academic_curp").trim().toUpperCase(),
                     };
 
@@ -1738,7 +1751,7 @@
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>⚠️ Error en el pago:</strong><br>${errorMessage}`;
 
-                        prepararEnlaceRespaldo(nivelPago, document.getElementById("academic_previous_school").value);
+                        prepararEnlaceRespaldo(nivelPago, obtenerEscuelaProcedencia());
                         errorModal.show();
                         return;
                     }
@@ -1751,7 +1764,7 @@
                         modal.hide();
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>El pago no se completó.</strong><br>Estado: ${paymentIntent.status}. Si te hicieron un cargo, no vuelvas a pagar y comunícate con la escuela indicando la referencia ${paymentIntent.id}.`;
-                        prepararEnlaceRespaldo(nivelPago, document.getElementById("academic_previous_school").value);
+                        prepararEnlaceRespaldo(nivelPago, obtenerEscuelaProcedencia());
                         new bootstrap.Modal(
                             document.getElementById("paymentErrorModal"),
                             { backdrop: "static", keyboard: false }
@@ -5282,9 +5295,26 @@
             // Agregar el evento change al select de nivel Nuevo
             nivelNewSelect.addEventListener("change", actualizarGradosNuevos);
 
-            // El monto mostrado en el paso de pago depende del nivel escolar
+            // Escuela de procedencia: Primaria usa el selector (con "Otra"); otros niveles, un campo de texto
+            const previousSchoolText = document.getElementById("academic_previous_school_text");
+            function aplicarModoEscuela() {
+                const esPrimaria = nivelNewSelect.value === "Primaria";
+                previousSchoolSelect.style.display = esPrimaria ? "" : "none";
+                previousSchoolSelect.required = esPrimaria;
+                previousSchoolText.style.display = esPrimaria ? "none" : "";
+                previousSchoolText.required = !esPrimaria;
+                const otraElegida = esPrimaria && previousSchoolSelect.value === "otra";
+                otherSchoolContainer.style.display = otraElegida ? "block" : "none";
+                otherSchoolInput.required = otraElegida;
+            }
+            nivelNewSelect.addEventListener("change", aplicarModoEscuela);
+            aplicarModoEscuela();
+
+            // El monto mostrado en el paso de pago depende del nivel escolar y de la escuela de procedencia
             nivelNewSelect.addEventListener("change", actualizarMontoPago);
-            document.getElementById("academic_previous_school").addEventListener("change", actualizarMontoPago);
+            previousSchoolSelect.addEventListener("change", actualizarMontoPago);
+            previousSchoolText.addEventListener("input", actualizarMontoPago);
+            otherSchoolInput.addEventListener("input", actualizarMontoPago);
             actualizarMontoPago();
 
             // Inicializar el estado del select de grados Nuevos
