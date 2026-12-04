@@ -985,7 +985,24 @@
             </div>
 
             <label for="academic_previous_school">Escuela de Procedencia</label>
-            <input type="text" name="academic_previous_school" id="academic_previous_school" required />
+            <select name="academic_previous_school" id="academic_previous_school" required>
+                <option value="">Seleccione</option>
+                <option value="Cendi Carlitos">Cendi Carlitos</option>
+                <option value="Cendi Santa Fe">Cendi Santa Fe</option>
+                <option value="IMEDI">IMEDI</option>
+                <option value="Cendi ABC Mis Primeras Letras">Cendi ABC Mis Primeras Letras</option>
+                <option value="Castillo del Alba">Castillo del Alba</option>
+                <option value="Canuck Kinder">Canuck Kinder</option>
+                <option value="Capullito">Capullito</option>
+                <option value="otra">Otra</option>
+            </select>
+
+            <!-- Se muestra cuando seleccionan "Otra" -->
+            <div id="otherSchoolContainer" style="display: none">
+                <label for="other_previous_school">Especifique la escuela</label>
+                <input type="text" id="other_previous_school" name="other_previous_school" maxlength="150"
+                    placeholder="Escriba el nombre de la escuela" />
+            </div>
 
             <label for="academic_report_card">ANEXOS</label>
             <p>Boleta de Calificaciones/Certificado de Estudios</p>
@@ -996,7 +1013,8 @@
             <div id="curp_error" class="text-danger small mb-2" style="display: none" role="alert"></div>
             <input type="file" name="academic_curp_file" id="academic_curp_file" accept="image/*,application/pdf" />
             <p>Acta de Nacimiento</p>
-            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate" accept="image/*,application/pdf" />
+            <input type="file" name="academic_birth_certificate" id="academic_birth_certificate"
+                accept="image/*,application/pdf" />
 
             <!-- Contenedor de botones -->
             <div class="button-container">
@@ -1178,13 +1196,13 @@
                 <div class="summary-row summary-total">
                     <span class="summary-label">
                         <i class="bi bi-cash-stack"></i>Monto a pagar
-                        <span class="summary-badge">50% de descuento</span>
+                        <span class="summary-badge" id="payment-promo-badge">50% de descuento</span>
                     </span>
                     <span class="summary-value summary-amount" id="payment-amount"></span>
                 </div>
             </div>
 
-            <div class="payment-note" role="note">
+            <div class="payment-note" id="payment-promo-note" role="note">
                 <i class="bi bi-megaphone-fill"></i>
                 <span>Promoción del 50% válida solo el 5 de diciembre del 2026</span>
             </div>
@@ -1278,7 +1296,8 @@
                     <video id="camaraVideo" playsinline autoplay muted
                         style="width: 100%; max-height: 60vh; background: #000; border-radius: 8px;"></video>
                     <p id="camaraError" class="text-danger small mt-2 mb-0" style="display: none;"></p>
-                    <p class="small text-muted mt-2 mb-0">Coloca el documento dentro del cuadro, con buena luz y sin reflejos.</p>
+                    <p class="small text-muted mt-2 mb-0">Coloca el documento dentro del cuadro, con buena luz y sin
+                        reflejos.</p>
                 </div>
                 <div class="modal-footer justify-content-center">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -1320,14 +1339,18 @@
 
                     <hr class="my-4 text-muted opacity-25">
 
-                    <div id="stripeLinkCard" class="card border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
+                    <div id="stripeLinkCard"
+                        class="card border-primary border-opacity-25 bg-primary bg-opacity-10 mb-3">
                         <div class="card-body py-3">
                             <p class="mb-2 small text-primary fw-bold text-uppercase ls-1">
                                 <i class="bi bi-shield-lock-fill mb-1 me-1"></i>
                                 Enlace seguro de pago
                             </p>
-                            <p class="mb-0 small text-muted">
+                            <p id="stripeLinkText" class="mb-0 small text-muted">
                                 Puedes completar tu transacción de forma segura a través de Stripe:
+                            </p>
+                            <p id="stripeLinkTestMsg" class="mb-0 small text-muted" style="display: none">
+                                Se te proporcionará una liga para realizar el pago.
                             </p>
                             <a id="stripeURL" href="#" target="_blank" rel="noopener"
                                 class="btn btn-primary btn-sm mt-2 w-100 fw-bold shadow-sm">
@@ -1394,11 +1417,23 @@
         // Costo regular (sin promoción del 50%). Solo informativo: no interviene en el cobro
         const COSTOS_REGULARES = { Primaria: 10000, Secundaria: 12000 };
 
-        // Devuelve el monto del nivel o null si el nivel no tiene monto definido
-        function obtenerMontoInscripcion(nivel) {
-            return Object.prototype.hasOwnProperty.call(MONTOS_INSCRIPCION, nivel)
-                ? MONTOS_INSCRIPCION[nivel]
-                : null;
+        // Escuelas de procedencia con monto especial (el servidor aplica la misma regla)
+        const ESCUELAS_MONTO_ESPECIAL = [
+            "CENDI CARLITOS", "CENDI SANTA FE", "IMEDI", "CENDI ABC MIS PRIMERAS LETRAS",
+            "CASTILLO DEL ALBA", "CANUCK KINDER", "CAPULLITO",
+        ];
+        const MONTO_ESCUELA_ESPECIAL = 4000;
+
+        function tieneMontoEspecial(escuela) {
+            return ESCUELAS_MONTO_ESPECIAL.includes(
+                String(escuela || "").trim().replace(/\s+/g, " ").toUpperCase()
+            );
+        }
+
+        // Devuelve el monto según nivel y escuela de procedencia, o null si el nivel no tiene monto definido
+        function obtenerMontoInscripcion(nivel, escuela) {
+            if (!Object.prototype.hasOwnProperty.call(MONTOS_INSCRIPCION, nivel)) return null;
+            return tieneMontoEspecial(escuela) ? MONTO_ESCUELA_ESPECIAL : MONTOS_INSCRIPCION[nivel];
         }
 
         function formatoMoneda(monto) {
@@ -1408,13 +1443,20 @@
         // Refleja en la pantalla de pago el monto del nivel elegido en el paso 2
         function actualizarMontoPago() {
             const nivel = document.getElementById("academic_newLevel").value;
-            const monto = obtenerMontoInscripcion(nivel);
+            const escuela = document.getElementById("academic_previous_school").value;
+            const monto = obtenerMontoInscripcion(nivel, escuela);
             document.getElementById("payment-amount").textContent =
                 monto !== null ? formatoMoneda(monto) : "Selecciona el nivel escolar en el paso 2";
 
-            // Costo regular informativo (se oculta si no hay nivel válido)
+            // Con monto especial no aplica la promoción del 50%: se ocultan su etiqueta y su aviso
+            const especial = tieneMontoEspecial(escuela);
+            document.getElementById("payment-promo-badge").style.display = especial ? "none" : "";
+            document.getElementById("payment-promo-note").style.display = especial ? "none" : "";
+
+            // Costo regular informativo (se oculta si no hay nivel válido o si hay monto especial)
             const filaRegular = document.getElementById("payment-regular-row");
-            const tieneRegular = monto !== null && Object.prototype.hasOwnProperty.call(COSTOS_REGULARES, nivel);
+            const tieneRegular = monto !== null && !especial &&
+                Object.prototype.hasOwnProperty.call(COSTOS_REGULARES, nivel);
             filaRegular.style.display = tieneRegular ? "" : "none";
             if (tieneRegular) {
                 document.getElementById("payment-regular").textContent = formatoMoneda(COSTOS_REGULARES[nivel]);
@@ -1491,7 +1533,10 @@
 
                 // El monto depende del nivel escolar elegido en el paso 2
                 const nivelPago = document.getElementById("academic_newLevel").value;
-                const montoPago = obtenerMontoInscripcion(nivelPago);
+                const montoPago = obtenerMontoInscripcion(
+                    nivelPago,
+                    document.getElementById("academic_previous_school").value
+                );
                 if (montoPago === null) {
                     alert("Selecciona el nivel escolar en el paso 2 para calcular el monto a pagar.");
                     return;
@@ -1575,7 +1620,9 @@
                         }),
                         nivel: nivelPago,
                         grado: valor("academic_newGrade"),
-                        escuelaProveniente: valor("academic_previous_school"),
+                        escuelaProveniente: valor("academic_previous_school") === "otra"
+                            ? valor("other_previous_school").trim()
+                            : valor("academic_previous_school"),
                         curp: valor("academic_curp").trim().toUpperCase(),
                     };
 
@@ -1691,7 +1738,7 @@
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>⚠️ Error en el pago:</strong><br>${errorMessage}`;
 
-                        prepararEnlaceRespaldo(nivelPago);
+                        prepararEnlaceRespaldo(nivelPago, document.getElementById("academic_previous_school").value);
                         errorModal.show();
                         return;
                     }
@@ -1704,7 +1751,7 @@
                         modal.hide();
                         document.getElementById("paymentErrorReason").innerHTML =
                             `<strong>El pago no se completó.</strong><br>Estado: ${paymentIntent.status}. Si te hicieron un cargo, no vuelvas a pagar y comunícate con la escuela indicando la referencia ${paymentIntent.id}.`;
-                        prepararEnlaceRespaldo(nivelPago);
+                        prepararEnlaceRespaldo(nivelPago, document.getElementById("academic_previous_school").value);
                         new bootstrap.Modal(
                             document.getElementById("paymentErrorModal"),
                             { backdrop: "static", keyboard: false }
@@ -2291,16 +2338,27 @@
             Secundaria: "https://buy.stripe.com/28EbJ0gTpcdU0gsgbUgA805",
         };
 
-        function prepararEnlaceRespaldo(nivel) {
+        // Enlace de respaldo para el monto especial de $4,000 (escuelas de procedencia de la lista)
+        const ENLACE_PAGO_RESPALDO_ESCUELA_ESPECIAL = "https://buy.stripe.com/bJeeVc1Yv6TAd3e2l4gA806";
+
+        function prepararEnlaceRespaldo(nivel, escuela) {
             const tarjeta = document.getElementById("stripeLinkCard");
             const enlace = document.getElementById("stripeURL");
-            const url = Object.prototype.hasOwnProperty.call(ENLACES_PAGO_RESPALDO, nivel)
-                ? ENLACES_PAGO_RESPALDO[nivel]
-                : "";
-            // Son enlaces de producción: en modo prueba no se muestran para no hacer un cobro real
-            const visible = !!url && !STRIPE_CONFIG.isTestMode();
+            let url = "";
+            if (Object.prototype.hasOwnProperty.call(ENLACES_PAGO_RESPALDO, nivel)) {
+                url = tieneMontoEspecial(escuela)
+                    ? ENLACE_PAGO_RESPALDO_ESCUELA_ESPECIAL
+                    : ENLACES_PAGO_RESPALDO[nivel];
+            }
+            // Son enlaces de producción: en modo prueba no se muestran para no hacer un cobro real;
+            // en su lugar se avisa que se proporcionará una liga de pago
+            const modoPrueba = STRIPE_CONFIG.isTestMode();
+            const visible = !!url && !modoPrueba;
             enlace.href = visible ? url : "#";
-            tarjeta.style.display = visible ? "" : "none";
+            enlace.style.display = visible ? "" : "none";
+            document.getElementById("stripeLinkText").style.display = visible ? "" : "none";
+            document.getElementById("stripeLinkTestMsg").style.display = modoPrueba ? "" : "none";
+            tarjeta.style.display = visible || modoPrueba ? "" : "none";
         }
 
         // Las fotos tomadas con el celular pesan varios MB: se reducen a 2000 px y se guardan como JPG.
@@ -5164,6 +5222,23 @@
                 }
             });
 
+            // Escuela de procedencia: mostrar campo de texto cuando seleccionan "Otra"
+            const previousSchoolSelect = document.getElementById("academic_previous_school");
+            const otherSchoolContainer = document.getElementById("otherSchoolContainer");
+            const otherSchoolInput = document.getElementById("other_previous_school");
+
+            previousSchoolSelect.addEventListener("change", function () {
+                if (this.value === "otra") {
+                    otherSchoolContainer.style.display = "block";
+                    otherSchoolInput.required = true;
+                    otherSchoolInput.focus();
+                } else {
+                    otherSchoolContainer.style.display = "none";
+                    otherSchoolInput.required = false;
+                    otherSchoolInput.value = "";
+                }
+            });
+
             // Configuración de grados por nivel escolar
             const gradosPorNivel = {
                 Primaria: ["1ro.", "2do.", "3ro.", "4to.", "5to.", "6to."],
@@ -5209,6 +5284,7 @@
 
             // El monto mostrado en el paso de pago depende del nivel escolar
             nivelNewSelect.addEventListener("change", actualizarMontoPago);
+            document.getElementById("academic_previous_school").addEventListener("change", actualizarMontoPago);
             actualizarMontoPago();
 
             // Inicializar el estado del select de grados Nuevos
