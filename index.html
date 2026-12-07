@@ -1193,9 +1193,14 @@
                     <span class="summary-label"><i class="bi bi-journal-text"></i>Concepto</span>
                     <span class="summary-value">Inscripción al ciclo escolar 2027-2028</span>
                 </div>
+                <div class="summary-row" id="payment-regular-row" style="display: none">
+                    <span class="summary-label"><i class="bi bi-tag"></i>Costo regular</span>
+                    <s class="summary-value summary-regular" id="payment-regular"></s>
+                </div>
                 <div class="summary-row summary-total">
                     <span class="summary-label">
                         <i class="bi bi-cash-stack"></i>Monto a pagar
+                        <span class="summary-badge" id="payment-promo-badge">50% de descuento</span>
                     </span>
                     <span class="summary-value summary-amount" id="payment-amount"></span>
                 </div>
@@ -1406,7 +1411,10 @@
     <script src="https://js.stripe.com/v3/"></script>
     <script>
         // Monto de inscripción por nivel escolar, en pesos MXN
-        const MONTOS_INSCRIPCION = { Primaria: 10000, Secundaria: 12000 };
+        const MONTOS_INSCRIPCION = { Primaria: 5000, Secundaria: 6000 };
+
+        // Costo regular (sin promoción del 50%). Solo informativo: no interviene en el cobro
+        const COSTOS_REGULARES = { Primaria: 10000, Secundaria: 12000 };
 
         // Escuelas de procedencia con monto especial (el servidor aplica la misma regla)
         const ESCUELAS_MONTO_ESPECIAL = [
@@ -1449,6 +1457,19 @@
             const monto = obtenerMontoInscripcion(nivel, escuela);
             document.getElementById("payment-amount").textContent =
                 monto !== null ? formatoMoneda(monto) : "Selecciona el nivel escolar en el paso 2";
+
+            // Con monto especial no aplica la promoción del 50%: se oculta su etiqueta
+            const especial = tieneMontoEspecial(escuela);
+            document.getElementById("payment-promo-badge").style.display = especial ? "none" : "";
+
+            // Costo regular informativo (se oculta si no hay nivel válido o si hay monto especial)
+            const filaRegular = document.getElementById("payment-regular-row");
+            const tieneRegular = monto !== null && !especial &&
+                Object.prototype.hasOwnProperty.call(COSTOS_REGULARES, nivel);
+            filaRegular.style.display = tieneRegular ? "" : "none";
+            if (tieneRegular) {
+                document.getElementById("payment-regular").textContent = formatoMoneda(COSTOS_REGULARES[nivel]);
+            }
         }
 
         document.addEventListener("DOMContentLoaded", async function () {
@@ -2320,8 +2341,8 @@
 
         // Enlaces de pago de Stripe (Payment Links) para cuando falla el cobro con tarjeta, según el nivel
         const ENLACES_PAGO_RESPALDO = {
-            Primaria: "https://buy.stripe.com/dRm3cu32z6TA1kw6BkgA802",
-            Secundaria: "https://buy.stripe.com/aFacN49qXdhYaV6e3MgA803",
+            Primaria: "https://buy.stripe.com/28E9AS8mTb9Qe7i0cWgA804",
+            Secundaria: "https://buy.stripe.com/28EbJ0gTpcdU0gsgbUgA805",
         };
 
         // Enlace de respaldo para el monto especial de $8,000 (escuelas de procedencia de la lista)
